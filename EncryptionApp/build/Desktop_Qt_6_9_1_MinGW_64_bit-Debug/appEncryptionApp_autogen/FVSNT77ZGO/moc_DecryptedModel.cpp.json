@@ -1,0 +1,18 @@
+{
+    "classes": [
+        {
+            "className": "DecryptedModel",
+            "lineNumber": 6,
+            "object": true,
+            "qualifiedClassName": "DecryptedModel",
+            "superClasses": [
+                {
+                    "access": "public",
+                    "name": "FileModel"
+                }
+            ]
+        }
+    ],
+    "inputFile": "DecryptedModel.h",
+    "outputRevision": 69
+}
