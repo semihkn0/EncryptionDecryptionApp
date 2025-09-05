@@ -1,0 +1,158 @@
+[
+    {
+        "classes": [
+            {
+                "className": "DecryptedModel",
+                "lineNumber": 6,
+                "object": true,
+                "qualifiedClassName": "DecryptedModel",
+                "superClasses": [
+                    {
+                        "access": "public",
+                        "name": "FileModel"
+                    }
+                ]
+            }
+        ],
+        "inputFile": "DecryptedModel.h",
+        "outputRevision": 69
+    },
+    {
+        "classes": [
+            {
+                "className": "EncryptedModel",
+                "lineNumber": 6,
+                "object": true,
+                "qualifiedClassName": "EncryptedModel",
+                "superClasses": [
+                    {
+                        "access": "public",
+                        "name": "FileModel"
+                    }
+                ]
+            }
+        ],
+        "inputFile": "encryptedmodel.h",
+        "outputRevision": 69
+    },
+    {
+        "classes": [
+            {
+                "className": "Encryption",
+                "lineNumber": 7,
+                "methods": [
+                    {
+                        "access": "public",
+                        "arguments": [
+                            {
+                                "name": "input",
+                                "type": "QString"
+                            },
+                            {
+                                "name": "key",
+                                "type": "QString"
+                            }
+                        ],
+                        "index": 0,
+                        "name": "encrypt",
+                        "returnType": "QString"
+                    },
+                    {
+                        "access": "public",
+                        "arguments": [
+                            {
+                                "name": "input",
+                                "type": "QString"
+                            },
+                            {
+                                "name": "key",
+                                "type": "QString"
+                            }
+                        ],
+                        "index": 1,
+                        "name": "decrypt",
+                        "returnType": "QString"
+                    },
+                    {
+                        "access": "public",
+                        "arguments": [
+                            {
+                                "name": "filePath",
+                                "type": "QString"
+                            },
+                            {
+                                "name": "key",
+                                "type": "QString"
+                            },
+                            {
+                                "name": "status",
+                                "type": "QString"
+                            }
+                        ],
+                        "index": 2,
+                        "name": "processFile",
+                        "returnType": "void"
+                    }
+                ],
+                "object": true,
+                "qualifiedClassName": "Encryption",
+                "superClasses": [
+                    {
+                        "access": "public",
+                        "name": "QObject"
+                    }
+                ]
+            }
+        ],
+        "inputFile": "encryption.h",
+        "outputRevision": 69
+    },
+    {
+        "classes": [
+            {
+                "className": "FileModel",
+                "lineNumber": 8,
+                "methods": [
+                    {
+                        "access": "public",
+                        "arguments": [
+                            {
+                                "name": "filePath",
+                                "type": "QString"
+                            },
+                            {
+                                "name": "fileStatus",
+                                "type": "QString"
+                            }
+                        ],
+                        "index": 0,
+                        "name": "addFile",
+                        "returnType": "void"
+                    },
+                    {
+                        "access": "public",
+                        "arguments": [
+                            {
+                                "name": "filePath",
+                                "type": "QString"
+                            }
+                        ],
+                        "index": 1,
+                        "name": "removeFile",
+                        "returnType": "void"
+                    }
+                ],
+                "object": true,
+                "qualifiedClassName": "FileModel",
+                "superClasses": [
+                    {
+                        "access": "public",
+                        "name": "QAbstractListModel"
+                    }
+                ]
+            }
+        ],
+        "inputFile": "filemodel.h",
+        "outputRevision": 69
+    }
+]

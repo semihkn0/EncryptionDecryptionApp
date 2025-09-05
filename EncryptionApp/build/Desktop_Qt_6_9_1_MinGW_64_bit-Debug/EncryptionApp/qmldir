@@ -1,0 +1,10 @@
+module EncryptionApp
+typeinfo appEncryptionApp.qmltypes
+prefer :/qt/qml/EncryptionApp/
+Main 1.0 Main.qml
+TopRow 1.0 frontend/TopRow.qml
+FileRow 1.0 frontend/FileRow.qml
+BottomRow 1.0 frontend/BottomRow.qml
+AlertDelete 1.0 alerts/AlertDelete.qml
+AlertSuccess 1.0 alerts/AlertSuccess.qml
+

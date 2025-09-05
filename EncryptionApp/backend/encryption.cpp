@@ -1,0 +1,121 @@
+#include "encryption.h"
+#include <QFile>
+#include <QTextStream>
+#include <QDir>
+#include <QFileInfo>
+#include <QDebug>
+#include <QStandardPaths>
+#include <QCoreApplication>
+
+Encryption::Encryption(QObject *parent)
+    : QObject{parent}
+{}
+
+QString Encryption::encrypt(const QString &input, const QString &key)
+{
+    QByteArray data= input.toUtf8();
+    QByteArray keyData= key.toUtf8();
+
+    if(keyData.size()!= 16){
+        return "Error: Key must be 16 bytes";
+    }
+
+    int paddingLength = 16- (data.size()%16);
+    data.append(QByteArray(paddingLength, static_cast<char>(paddingLength)));
+
+    aes= new Cipher::Aes<128>(reinterpret_cast<unsigned char*>(keyData.data()));
+
+    QByteArray encryptedData;
+    for(int i =0;i<data.size();i+=16){
+        unsigned char block[16];
+        std::memcpy(block, data.constData()+i, 16);
+        aes->encrypt_block(block);
+        encryptedData.append(reinterpret_cast<char*>(block), 16);
+    }
+
+    delete aes;
+    aes=nullptr;
+
+    return QString(encryptedData.toHex());
+}
+
+QString Encryption::decrypt(const QString &input, const QString &key)
+{
+    QByteArray data= QByteArray::fromHex(input.toUtf8());
+    QByteArray keyData= key.toUtf8();
+
+    if(keyData.size()!= 16){
+        return "Error: Key must be 16 bytes";
+    }
+    if(data.size() % 16 != 0){
+        return "Error: Input data must be a multiple of 16 bytes";
+    }
+
+    aes= new Cipher::Aes<128>(reinterpret_cast<unsigned char*>(keyData.data()));
+
+    QByteArray decryptedData;
+    for(int i =0;i<data.size();i+=16){
+        unsigned char block[16];
+        std::memcpy(block, data.constData()+i, 16);
+        aes->decrypt_block(block);
+        decryptedData.append(reinterpret_cast<char*>(block), 16);
+    }
+
+    delete aes;
+    aes=nullptr;
+
+    if(!decryptedData.isEmpty()){
+        int paddingLength= decryptedData.back();
+        if(paddingLength>0 &&paddingLength<=16){
+            decryptedData.chop(paddingLength);
+        }
+    }
+
+    return QString(decryptedData);
+}
+
+void Encryption::processFile(const QString &filePath, const QString &key, const QString &status)
+{
+    QFile inFile(filePath);
+    if (!inFile.open(QIODevice::ReadOnly | QIODevice::Text)) {
+        qWarning("Input file not opened");
+        return;
+    }
+
+    QTextStream in(&inFile);
+    QString content = in.readAll();
+    inFile.close();
+
+    QString result;
+    if (status == "Encrypt") {
+        result = encrypt(content, key);
+    } else if (status == "Decrypt") {
+        result = decrypt(content, key);
+    }
+
+    // Çıkış klasörü belirleme
+    QString baseDir = QCoreApplication::applicationDirPath();
+    QString outDir;
+    if (status == "Encrypt") {
+        outDir = baseDir + "/OutputDecrypted";
+    } else {
+        outDir = baseDir + "/OutputEncrypted";
+    }
+
+    QDir().mkpath(outDir); // klasör yoksa oluştur
+
+    // Çıkış dosya adı giriş dosyasının adıyla aynı olsun
+    QString fileName = QFileInfo(filePath).fileName();
+    QString outputPath = outDir + "/" + fileName;
+
+    QFile outFile(outputPath);
+    if (!outFile.open(QIODevice::WriteOnly | QIODevice::Text)) {
+        qWarning("Output file not opened");
+        return;
+    }
+
+    QTextStream out(&outFile);
+    out << result;
+    outFile.close();
+}
+
