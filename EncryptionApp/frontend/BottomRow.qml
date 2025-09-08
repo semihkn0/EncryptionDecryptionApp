@@ -23,7 +23,7 @@ Item {
             nameFilters: ["Text File (*.txt)"]
             onAccepted:{
                 var filePath = selectedFile.toString()
-                view.model.addFile(filePath, status)
+                view.model.addFile(filePath, status, topRow.encType)
             }
         }
 
@@ -44,7 +44,7 @@ Item {
                     for (var i = 0; i < drop.urls.length; i++) {
                         var filePath = drop.urls[i].toString()
                         if (filePath.endsWith(".txt")) {
-                            view.model.addFile(filePath, status)
+                            view.model.addFile(filePath, status, topRow.encType)
                         } else {
                             console.log("Wrong file type.")
                         }

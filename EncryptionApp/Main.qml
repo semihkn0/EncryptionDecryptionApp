@@ -8,8 +8,8 @@ import "alerts"
 
 Window {
     id:root
-    maximumWidth: 400; maximumHeight: 400
-    minimumWidth: 400; minimumHeight: 400
+    maximumWidth: 400; maximumHeight: 500
+    minimumWidth: 400; minimumHeight: 500
 
     property string status: "Decrypt"
 
@@ -71,6 +71,7 @@ Window {
                 filePath: model.filePath
                 fileName: model.fileName
                 fileStatus: model.fileStatus
+                fileEncType: model.fileEncType
             }
 
             ScrollBar.vertical: ScrollBar {

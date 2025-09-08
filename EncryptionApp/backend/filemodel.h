@@ -12,7 +12,8 @@ public:
     enum Roles{
         FilePathRole = Qt::UserRole,
         FileNameRole,
-        FileStatusRole
+        FileStatusRole,
+        FileEncTypeRole
     };
 
 
@@ -24,7 +25,7 @@ public:
     QHash<int, QByteArray> roleNames() const;
 
 
-    Q_INVOKABLE void addFile(const QString &filePath, const QString &fileStatus);
+    Q_INVOKABLE void addFile(const QString &filePath, const QString &fileStatus, const QString &fileEncType);
     Q_INVOKABLE void removeFile(const QString &filePath);
 
 

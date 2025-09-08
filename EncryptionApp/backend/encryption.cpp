@@ -88,24 +88,36 @@ void Encryption::processFile(const QString &filePath, const QString &key, const 
 
     QString result;
     if (status == "Encrypt") {
-        result = encrypt(content, key);
-    } else if (status == "Decrypt") {
         result = decrypt(content, key);
+    } else if (status == "Decrypt") {
+        result = encrypt(content, key);
     }
 
     // Çıkış klasörü belirleme
     QString baseDir = QCoreApplication::applicationDirPath();
+    QDir dir(baseDir);
+    dir.cdUp();
+    dir.cdUp();
+
     QString outDir;
-    if (status == "Encrypt") {
-        outDir = baseDir + "/OutputDecrypted";
+    if (status == "Decrypt") {
+        outDir = dir.absolutePath() + "/OutputEncrypted";
     } else {
-        outDir = baseDir + "/OutputEncrypted";
+        outDir = dir.absolutePath() + "/OutputDecrypted";
+    }
+    QDir().mkpath(outDir);
+
+
+    QString fileName = QFileInfo(filePath).fileName();
+
+    if (status == "Decrypt") {
+        fileName.replace("Decrypted", "");
+        fileName = "Encrypted" + fileName;
+    } else {
+        fileName.replace("Encrypted", "");
+        fileName = "Decrypted" + fileName;
     }
 
-    QDir().mkpath(outDir); // klasör yoksa oluştur
-
-    // Çıkış dosya adı giriş dosyasının adıyla aynı olsun
-    QString fileName = QFileInfo(filePath).fileName();
     QString outputPath = outDir + "/" + fileName;
 
     QFile outFile(outputPath);

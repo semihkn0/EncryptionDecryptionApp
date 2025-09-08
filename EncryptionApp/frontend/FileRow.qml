@@ -42,6 +42,7 @@ Item {
         }
 
         Text {
+            id: statusViewer
             anchors{
                 right: parent.right
                 rightMargin: 60
@@ -68,7 +69,7 @@ Item {
 
             Text {
                 anchors.centerIn: parent
-                text: "Process Folder"
+                text: status=== "Decrypt" ? "Encrypt File": "Decrypt File"
                 color: "white"
                 font.pixelSize: 12
             }
@@ -87,6 +88,22 @@ Item {
                 }
             }
         }
+
+
+        Text{
+            id: encTypeViewer
+            anchors{
+                top: statusViewer.bottom
+                topMargin: 10
+                horizontalCenter: statusViewer.horizontalCenter
+            }
+
+            text: topRow.encType
+            color: "gray"
+            font.pixelSize: 12
+            font.bold: true
+        }
+
 
         Rectangle{
             id: deleteFolder

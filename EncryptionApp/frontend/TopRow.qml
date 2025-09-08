@@ -5,19 +5,50 @@ import QtQuick.Layouts
 Item {
     id: topRow
     width: 392
-    height: 64
+    height: 104
     property string aesKey: "1234567890abcdef"
+    property string encType: "Aes"
 
 
     Rectangle{
         anchors.fill: parent
         color: "transparent"
 
+        ComboBox{
+            id: checkBox
+            anchors{
+                top: parent.top
+                horizontalCenter: parent.horizontalCenter
+            }
+            model: ListModel {
+                id: model
+                ListElement { text: "Aes" }
+                ListElement { text: "3 Des" }
+                ListElement { text: "Blowfish"}
+            }
+            onCurrentTextChanged: {
+                if(currentText === "Aes"){
+                    encType= "Aes"
+                }
+                else if(currentText === "3 Des"){
+                    encType= "3 Des"
+                }
+                else if(currentText === "Blowfish"){
+                    encType= "Blowfish"
+                }
+            }
+        }
+
         TextField {
             id: keyField
+            validator: RegularExpressionValidator{ regularExpression: /^[0-9A-Fa-f]{0,16}$/ }
             width: 292
-            anchors.horizontalCenter: parent.horizontalCenter
-            placeholderText: qsTr(" Enter 16-byte key default is: 1234567890abcdef")
+            anchors{
+                top: checkBox.bottom
+                topMargin: 10
+                horizontalCenter: parent.horizontalCenter
+            }
+            placeholderText: (" Enter 16-byte key default is: 1234567890abcdef")
             onAccepted: topRow.aesKey = text
         }
 
@@ -41,9 +72,10 @@ Item {
 
         Switch {
             id: modeSwitch
+            visible: true
             anchors{
-                top: parent.top
-                topMargin: 30
+                top: keyField.bottom
+                topMargin: 10
                 horizontalCenter:  parent.horizontalCenter
             }
             checked: true
@@ -79,11 +111,10 @@ Item {
             color: "white"
             radius: 6
             anchors{
-
                 left: parent.left
                 leftMargin: 38
-                top: parent.top
-                topMargin: 30
+                top: keyField.bottom
+                topMargin: 10
             }
             border.width: modeSwitch.checked ? 0 : 2
             border.color: "#1876EF"
@@ -92,7 +123,7 @@ Item {
             Text {
                 id: encryptText
                 anchors.centerIn: parent
-                text: "Encrypt"
+                text: "Encrypted Files"
                 font.pixelSize: 13
                 font.bold: true
                 color : modeSwitch.checked ? "#9E9E9E" : "black"
@@ -109,13 +140,14 @@ Item {
 
         Rectangle {
             width: 126; height: 26
+            visible: true
             color: "white"
             radius: 6
             anchors{
                 right: parent.right
                 rightMargin: 38
-                top: parent.top
-                topMargin: 30
+                top: keyField.bottom
+                topMargin: 10
             }
             border.width: modeSwitch.checked ? 2 : 0
             border.color: "#1876EF"
@@ -123,7 +155,7 @@ Item {
             Text {
                 id: decryptText
                 anchors.centerIn: parent
-                text: "Decrypt"
+                text: "Decrypted Files"
                 font.pixelSize: 13
                 font.bold: true
                 color : modeSwitch.checked ? "black" : "#9E9E9E"
@@ -133,7 +165,6 @@ Item {
                 anchors.fill: parent
                 onClicked: {
                     modeSwitch.checked = true
-
                     status= "Decrypt"
                 }
             }
