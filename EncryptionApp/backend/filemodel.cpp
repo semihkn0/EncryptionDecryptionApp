@@ -24,6 +24,8 @@ QVariant FileModel::data(const QModelIndex &index, int role)const{
         return item.fileStatus;
     else if(role==FileEncTypeRole)
         return item.fileEncType;
+    else if(role==FileEncKeyRole)
+        return item.fileEncKey;
     return QVariant();
 }
 QHash<int, QByteArray> FileModel::roleNames() const{
@@ -32,16 +34,17 @@ QHash<int, QByteArray> FileModel::roleNames() const{
     roles[FileNameRole]= "fileName";
     roles[FileStatusRole]= "fileStatus";
     roles[FileEncTypeRole]= "fileEncType";
+    roles[FileEncKeyRole]= "fileEncKey";
     return roles;
 }
 
 
-void FileModel::addFile(const QString &filePath, const QString &fileStatus, const QString &fileEncType)
+void FileModel::addFile(const QString &filePath, const QString &fileStatus, const QString &fileEncType, const QString &fileEncKey)
 {
     QFileInfo info(filePath);
 
     beginInsertRows(QModelIndex(), m_files.size(), m_files.size());
-    m_files.append({filePath, info.fileName(), fileStatus, fileEncType});
+    m_files.append({filePath, info.fileName(), fileStatus, fileEncType, fileEncKey});
     endInsertRows();
 }
 

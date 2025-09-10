@@ -9,6 +9,17 @@ Rectangle{
     color:"#C8D9CF"
     visible: false
 
+    function showAlert() {
+        alert.visible = true;
+        hideTimer.restart();
+    }
+
+    Timer {
+        id: hideTimer
+        interval: 2000
+        onTriggered: alert.visible = false
+    }
+
     Image{
         id: image
         width: 24; height: 24

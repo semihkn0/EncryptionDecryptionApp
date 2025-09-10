@@ -9,6 +9,7 @@ struct FileItem {
     QString fileName;
     QString fileStatus;
     QString fileEncType;
+    QString fileEncKey;
 };
 
 #endif // FILEITEM_H

@@ -12,7 +12,7 @@ int main(int argc, char *argv[])
     qmlRegisterType<EncryptedModel>("CustomModels",1,0,"EncryptedModel");
     qmlRegisterType<DecryptedModel>("CustomModels",1,0,"DecryptedModel");
     qmlRegisterType<FileModel>("CustomModels",1,0,"FileModel");
-    qmlRegisterType<Encryption>("EncryptionAppp",1,0,"Encryption");
+    qmlRegisterType<Encryption>("EncryptionApp",1,0,"Encryption");
 
     QObject::connect(
         &engine,
@@ -21,6 +21,8 @@ int main(int argc, char *argv[])
         []() { QCoreApplication::exit(-1); },
         Qt::QueuedConnection);
     engine.loadFromModule("EncryptionApp", "Main");
+
+
 
     return app.exec();
 }

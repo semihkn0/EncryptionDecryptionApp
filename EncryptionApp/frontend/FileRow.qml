@@ -1,7 +1,6 @@
 import QtQml
 import QtQuick
 import QtQuick.Controls
-import EncryptionAppp 1.0
 import QtCore
 Item {
     id: fileRow
@@ -9,6 +8,9 @@ Item {
     property string filePath: ""
     property string fileName: ""
     property string fileStatus: ""
+    property string fileEncType: ""
+    property string fileEncKey: ""
+
     Rectangle{
         width: 350; height: 64
         color: "transparent"
@@ -27,6 +29,7 @@ Item {
         }
 
         Text {
+            id: nameViewer
             clip: true
             width: 165
             elide: Text.ElideRight
@@ -62,7 +65,7 @@ Item {
             color: "#4877BD"
 
             anchors{
-                horizontalCenter: parent.horizontalCenter
+                horizontalCenter: statusViewer.horizontalCenter
                 bottom: parent.bottom
                 bottomMargin: 20
             }
@@ -74,35 +77,63 @@ Item {
                 font.pixelSize: 12
             }
 
-            Encryption{
-                id: crypto
-            }
 
             MouseArea {
                 anchors.fill: parent
                 onClicked: {
                     let cleanFilePath = Qt.resolvedUrl(fileRow.filePath).toString().replace("file:///", "")
 
-                    // Şifreleme işlemini gerçekleştir
-                    crypto.processFile(cleanFilePath, topRow.aesKey, root.status)
+                    crypto.processFile(cleanFilePath, fileEncKey, fileEncType, root.status)
                 }
             }
         }
 
 
+
         Text{
             id: encTypeViewer
             anchors{
-                top: statusViewer.bottom
-                topMargin: 10
-                horizontalCenter: statusViewer.horizontalCenter
+                top: nameViewer.bottom
+                topMargin: 0
+                left: nameViewer.left
+                leftMargin: 10
             }
 
-            text: topRow.encType
-            color: "gray"
+            text: fileEncType
+            color: "black"
             font.pixelSize: 12
             font.bold: true
         }
+
+        Text{
+            id: encKeyViewer
+            visible: status === "Encrypt" ? true : false
+            width: 150
+            elide: Text.ElideRight
+
+            text: fileEncKey
+            MouseArea {
+                anchors.fill: parent
+                hoverEnabled: true
+
+                ToolTip {
+                    visible: parent.containsMouse && status === "Encrypt"
+                    text: fileEncKey
+                }
+            }
+
+            anchors{
+                top: nameViewer.bottom
+                topMargin: 12
+                left: nameViewer.left
+                leftMargin: 10
+            }
+
+            color: "black"
+            font.pixelSize: 12
+            font.bold: true
+        }
+
 
 
         Rectangle{

@@ -6,7 +6,7 @@ Item {
     id: topRow
     width: 392
     height: 104
-    property string aesKey: "1234567890abcdef"
+    property string key: "1234567890abcdef"
     property string encType: "Aes"
 
 
@@ -23,8 +23,9 @@ Item {
             model: ListModel {
                 id: model
                 ListElement { text: "Aes" }
-                ListElement { text: "3 Des" }
                 ListElement { text: "Blowfish"}
+                ListElement { text: "3 Des" }
+
             }
             onCurrentTextChanged: {
                 if(currentText === "Aes"){
@@ -41,16 +42,28 @@ Item {
 
         TextField {
             id: keyField
-            validator: RegularExpressionValidator{ regularExpression: /^[0-9A-Fa-f]{0,16}$/ }
             width: 292
-            anchors{
+            anchors {
                 top: checkBox.bottom
                 topMargin: 10
                 horizontalCenter: parent.horizontalCenter
             }
-            placeholderText: (" Enter 16-byte key default is: 1234567890abcdef")
-            onAccepted: topRow.aesKey = text
+
+            placeholderText: encType === "Aes" ? " Enter 16 char AES key default is: 1234567890abcdef" :
+                             encType === "Blowfish" ? "Enter Blowfish key (Key must be a multiple of 8 bit)" :
+                             encType === "3 Des" ? "Enter 3 Des key" :
+                             "Enter key"
+
+            validator: RegularExpressionValidator {
+                regularExpression:  encType === "Aes" ? /^[0-9A-Fa-f]{0,16}$/ :
+                                    encType === "Blowfish" ? /^[0-9A-Fa-f]{8,112}$/ :
+                                    encType === "3 Des" ? /^[0-9A-Fa-f]{0,16}$/ :
+                                    /.*/
+            }
+
+            onAccepted: topRow.key = text
         }
+
 
         Image{
             width: 19; height: 19

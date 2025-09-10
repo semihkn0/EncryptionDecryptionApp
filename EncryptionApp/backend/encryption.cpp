@@ -11,7 +11,7 @@ Encryption::Encryption(QObject *parent)
     : QObject{parent}
 {}
 
-QString Encryption::encrypt(const QString &input, const QString &key)
+QString Encryption::encryptAes(const QString &input, const QString &key)
 {
     QByteArray data= input.toUtf8();
     QByteArray keyData= key.toUtf8();
@@ -39,7 +39,7 @@ QString Encryption::encrypt(const QString &input, const QString &key)
     return QString(encryptedData.toHex());
 }
 
-QString Encryption::decrypt(const QString &input, const QString &key)
+QString Encryption::decryptAes(const QString &input, const QString &key)
 {
     QByteArray data= QByteArray::fromHex(input.toUtf8());
     QByteArray keyData= key.toUtf8();
@@ -74,7 +74,76 @@ QString Encryption::decrypt(const QString &input, const QString &key)
     return QString(decryptedData);
 }
 
-void Encryption::processFile(const QString &filePath, const QString &key, const QString &status)
+QString Encryption::encryptBlowfish(const QString &input, const QString &key){
+    QByteArray data = input.toUtf8();
+    QByteArray keyData = key.toUtf8();
+
+    if (keyData.size() < 4 || keyData.size() > 56)
+        return "Error: Key must be 4–56 bytes";
+
+    // PKCS#5/7 padding for 8-byte blocks
+    int paddingLength = 8 - (data.size() % 8);
+    data.append(QByteArray(paddingLength, static_cast<char>(paddingLength)));
+
+    Blowfish bf(reinterpret_cast<const unsigned char*>(keyData.constData()), keyData.size());
+
+    QByteArray encryptedData;
+    for (int i = 0; i < data.size(); i += 8) {
+        uint32_t left, right;
+        memcpy(&left, data.constData() + i, 4);
+        memcpy(&right, data.constData() + i + 4, 4);
+        bf.EncryptBlock(&left, &right);
+        encryptedData.append(reinterpret_cast<const char*>(&left), 4);
+        encryptedData.append(reinterpret_cast<const char*>(&right), 4);
+    }
+
+    return QString(encryptedData.toHex());
+}
+
+
+QString Encryption::decryptBlowfish(const QString &input, const QString &key){
+    QByteArray data = QByteArray::fromHex(input.toUtf8());
+    QByteArray keyData = key.toUtf8();
+
+    if (keyData.size() < 4 || keyData.size() > 56)
+        return "Error: Key must be 4–56 bytes";
+    if (data.size() % 8 != 0)
+        return "Error: Input must be multiple of 8 bytes";
+
+    Blowfish bf(reinterpret_cast<const unsigned char*>(keyData.constData()), keyData.size());
+
+    QByteArray decryptedData;
+    for (int i = 0; i < data.size(); i += 8) {
+        uint32_t left, right;
+        memcpy(&left, data.constData() + i, 4);
+        memcpy(&right, data.constData() + i + 4, 4);
+        bf.DecryptBlock(&left, &right);
+        decryptedData.append(reinterpret_cast<const char*>(&left), 4);
+        decryptedData.append(reinterpret_cast<const char*>(&right), 4);
+    }
+
+    // Remove padding
+    if (!decryptedData.isEmpty()) {
+        int pad = static_cast<unsigned char>(decryptedData.back());
+        if (pad > 0 && pad <= 8)
+            decryptedData.chop(pad);
+    }
+
+    return QString::fromUtf8(decryptedData);
+}
+
+/*
+QString Encryption::encrypt3Des(const QString &input, const QString &key){
+
+}
+
+QString Encryption::decrypt3Des(const QString &input, const QString &key){
+
+}
+
+*/
+
+void Encryption::processFile(const QString &filePath, const QString &key, const QString &type, const QString &status)
 {
     QFile inFile(filePath);
     if (!inFile.open(QIODevice::ReadOnly | QIODevice::Text)) {
@@ -83,15 +152,34 @@ void Encryption::processFile(const QString &filePath, const QString &key, const 
     }
 
     QTextStream in(&inFile);
-    QString content = in.readAll();
+    QString input = in.readAll();
     inFile.close();
+
 
     QString result;
     if (status == "Encrypt") {
-        result = decrypt(content, key);
-    } else if (status == "Decrypt") {
-        result = encrypt(content, key);
+        if(type=="Aes"){
+            result = decryptAes(input, key);
+        }
+        else if(type=="Blowfish"){
+            result = decryptBlowfish(input, key);
+        }
+        else if(type=="3 Des"){
+            //result = decrypt3Des(input, key);
+        }
     }
+    else if (status == "Decrypt") {
+        if(type=="Aes"){
+            result = encryptAes(input, key);
+        }
+        else if(type=="Blowfish"){
+            result = encryptBlowfish(input, key);
+        }
+        else if(type=="3 Des"){
+            //result = decrypt3Des(input, key);
+        }
+    }
+
 
     // Çıkış klasörü belirleme
     QString baseDir = QCoreApplication::applicationDirPath();
@@ -129,5 +217,9 @@ void Encryption::processFile(const QString &filePath, const QString &key, const 
     QTextStream out(&outFile);
     out << result;
     outFile.close();
+
+    emit fileProcessed(outputPath, status, type, key);
+    emit processCompleted(true);
+    return;
 }
 

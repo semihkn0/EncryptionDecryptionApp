@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls
 import CustomModels
+import EncryptionApp
 
 import "frontend"
 import "alerts"
@@ -12,6 +13,10 @@ Window {
     minimumWidth: 400; minimumHeight: 500
 
     property string status: "Decrypt"
+
+    property alias encryptedModel: encModel
+    property alias decryptedModel: decModel
+    property alias encryption: crypto
 
     onStatusChanged: {
         if(status=="Decrypt"){
@@ -52,6 +57,27 @@ Window {
             id: decModel
         }
 
+        Encryption {
+            id: crypto
+        }
+
+        Connections {
+            target: crypto
+            function onFileProcessed(outputPath, status, type, key) {
+                console.log("File processed:", outputPath, status)
+                if (status === "Decrypt") { // Encrypt yapıldı
+                    encryptedModel.addFile(outputPath, "Encrypted", type, key);
+                } else if (status === "Encrypt") { // Decrypt yapıldı
+                    decryptedModel.addFile(outputPath, "Decrypted", type, key);
+                }
+            }
+            function onProcessCompleted(success) {
+                if (success) {
+                    successAlert.showAlert();
+                }
+            }
+        }
+
         ListView{
             id: view
             width: parent.width; height: parent.height
@@ -72,6 +98,7 @@ Window {
                 fileName: model.fileName
                 fileStatus: model.fileStatus
                 fileEncType: model.fileEncType
+                fileEncKey: model.fileEncKey
             }
 
             ScrollBar.vertical: ScrollBar {
@@ -97,6 +124,15 @@ Window {
             }
             onRejected: {
                 deleteAlert.visible = false
+            }
+        }
+
+        AlertSuccess{
+            id: successAlert
+            anchors{
+                top: root.top
+                horizontalCenter: topRow.horizontalCenter
+                topMargin: 15
             }
         }
     }
