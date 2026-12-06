@@ -1,7 +1,0 @@
-<RCC>
-  <qresource prefix="/qt/qml/EncryptionApp/">
-    <file alias="frontend/qmldir">C:/Users/semih/Desktop/QtStaj/EncryptionApp/build/Desktop_Qt_6_9_1_MinGW_64_bit-Debug/EncryptionApp/frontend/qmldir</file>
-    <file alias="alerts/qmldir">C:/Users/semih/Desktop/QtStaj/EncryptionApp/build/Desktop_Qt_6_9_1_MinGW_64_bit-Debug/EncryptionApp/alerts/qmldir</file>
-  </qresource>
-</RCC>
-
