@@ -1,7 +1,6 @@
 #ifndef FILEITEM_H
 #define FILEITEM_H
 
-#include <QQuickItem>
 #include <QString>
 
 struct FileItem {

@@ -1,5 +1,6 @@
 #include <QGuiApplication>
 #include <QQmlApplicationEngine>
+#include <QStyleHints>
 
 #include "backend/encryptedmodel.h"
 #include "backend/decryptedmodel.h"
@@ -7,6 +8,11 @@
 int main(int argc, char *argv[])
 {
     QGuiApplication app(argc, argv);
+    // QSettings (çıktı klasörü ayarı) bu adlarla kaydedilir
+    QGuiApplication::setOrganizationName("EncryptionApp");
+    QGuiApplication::setApplicationName("EncryptionApp");
+    // Arayüz açık renklere göre tasarlandı; Windows koyu temadayken kontroller siyah çıkmasın.
+    QGuiApplication::styleHints()->setColorScheme(Qt::ColorScheme::Light);
     QQmlApplicationEngine engine;
 
     qmlRegisterType<EncryptedModel>("CustomModels",1,0,"EncryptedModel");

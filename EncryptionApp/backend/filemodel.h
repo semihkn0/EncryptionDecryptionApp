@@ -18,7 +18,9 @@ public:
     };
 
 
-    explicit FileModel(QObject *parent = nullptr);
+    // storageKey boş değilse liste QSettings'e kaydedilir ve açılışta geri yüklenir.
+    // Şifreler kaydedilmez: yalnızca dosya yolu, durum ve algoritma diske yazılır.
+    explicit FileModel(QObject *parent = nullptr, const QString &storageKey = QString());
 
 
     int rowCount(const QModelIndex &parent) const;
@@ -32,6 +34,11 @@ public:
 
 protected:
     QList<FileItem> m_files;
+
+private:
+    void load();
+    void save() const;
+    QString m_storageKey;
 
 
 };

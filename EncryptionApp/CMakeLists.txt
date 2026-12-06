@@ -5,11 +5,7 @@ project(EncryptionApp VERSION 0.1 LANGUAGES CXX)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-find_package(Qt6 REQUIRED COMPONENTS Quick Core)
-find_package(Qt6 REQUIRED COMPONENTS Core)
-find_package(Qt6 REQUIRED COMPONENTS Core)
-
-
+find_package(Qt6 REQUIRED COMPONENTS Quick Core Gui Concurrent)
 
 qt_standard_project_setup(REQUIRES 6.8)
 
@@ -30,23 +26,38 @@ qt_add_qml_module(appEncryptionApp
         frontend/BottomRow.qml
         alerts/AlertDelete.qml
         alerts/AlertSuccess.qml
+        alerts/AlertError.qml
     SOURCES
-        backend/filemodel.cpp
+        backend/AES.hpp
+        backend/blowfish.h backend/blowfish.cpp
+        backend/des.h backend/des.cpp
+        backend/blockcipher.h backend/blockcipher.cpp
+        backend/cryptofile.h backend/cryptofile.cpp
+        backend/encryption.h backend/encryption.cpp
+        backend/filemodel.h backend/filemodel.cpp
         backend/encryptedmodel.h
         backend/decryptedmodel.h
         backend/fileitem.h
-    RESOURCES
-        images.qrc
-        SOURCES backend/AES.hpp
-        SOURCES backend/encryption.h backend/encryption.cpp
-        SOURCES backend/filemodel.h
-        SOURCES
-        SOURCES backend/blowfish.h backend/blowfish.cpp
+)
+
+# Simgeler: QML'de qrc:/image/image/<ad>.png yolundan erisilir.
+# (images.qrc'yi qt_add_qml_module'un RESOURCES kismina vermek resimleri kaydetmiyordu.)
+qt_add_resources(appEncryptionApp "images"
+    PREFIX "/image"
+    FILES
+        image/cross.png
+        image/crosstop.png
+        image/error.png
+        image/fileicon.png
+        image/greenCheckMark.png
+        image/upload.png
+        image/yellowWarning.png
 )
 
 # Include directories for AES.hpp
 target_include_directories(appEncryptionApp PRIVATE
-    ${CMAKE_SOURCE_DIR} # Path to AES.hpp
+    ${CMAKE_CURRENT_SOURCE_DIR}
+    ${CMAKE_CURRENT_SOURCE_DIR}/backend
 )
 
 # Configure AES implementation
@@ -79,9 +90,9 @@ set_target_properties(appEncryptionApp PROPERTIES
 target_link_libraries(appEncryptionApp PRIVATE
     Qt6::Quick
     Qt6::Core
+    Qt6::Gui
+    Qt6::Concurrent
 )
-target_link_libraries(appEncryptionApp PRIVATE Qt6::Core)
-target_link_libraries(appEncryptionApp PRIVATE Qt6::Core)
 
 include(GNUInstallDirs)
 install(TARGETS appEncryptionApp

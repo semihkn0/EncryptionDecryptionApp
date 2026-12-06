@@ -1,5 +1,5 @@
 import QtQuick
-import QtQuick.Controls
+import QtQuick.Controls.Basic
 import CustomModels
 import EncryptionApp
 
@@ -9,8 +9,10 @@ import "alerts"
 
 Window {
     id:root
-    maximumWidth: 400; maximumHeight: 500
-    minimumWidth: 400; minimumHeight: 500
+    visible: true
+    title: "EncryptionApp"
+    maximumWidth: 400; maximumHeight: 528
+    minimumWidth: 400; minimumHeight: 528
 
     property string status: "Decrypt"
 
@@ -25,7 +27,6 @@ Window {
         else if(status=="Encrypt"){
             view.model=encModel
         }
-        console.log("status değişti")
     }
 
 
@@ -64,16 +65,19 @@ Window {
         Connections {
             target: crypto
             function onFileProcessed(outputPath, status, type, key) {
-                console.log("File processed:", outputPath, status)
-                if (status === "Decrypt") { // Encrypt yapıldı
-                    encryptedModel.addFile(outputPath, "Encrypted", type, key);
-                } else if (status === "Encrypt") { // Decrypt yapıldı
-                    decryptedModel.addFile(outputPath, "Decrypted", type, key);
+                if (status === "Decrypt") {
+                    encryptedModel.addFile(outputPath, "Encrypted", type, key)
+                }
+                else if (status === "Encrypt") {
+                    decryptedModel.addFile(outputPath, "Decrypted", type, key)
                 }
             }
-            function onProcessCompleted(success) {
+            function onProcessCompleted(success, message) {
                 if (success) {
-                    successAlert.showAlert();
+                    successAlert.showAlert(message)
+                }
+                else{
+                    errorAlert.showAlert(message)
                 }
             }
         }
@@ -111,6 +115,46 @@ Window {
             }
         }
 
+        // Arka planda dosya işlenirken: ilerleme kartı. Altındaki listeye tıklamayı engeller.
+        Rectangle {
+            id: busyOverlay
+            visible: crypto.busy
+            anchors.fill: view
+            color: "#B3D3DFF1"
+
+            MouseArea { anchors.fill: parent }
+
+            Rectangle {
+                anchors.centerIn: parent
+                width: 300; height: 74
+                radius: 8
+                color: "white"
+                border.color: "#BDBDBD"
+
+                Column {
+                    anchors.centerIn: parent
+                    spacing: 8
+                    Text {
+                        width: 260
+                        elide: Text.ElideMiddle
+                        horizontalAlignment: Text.AlignHCenter
+                        font.pixelSize: 12
+                        font.bold: true
+                        // İlk anlarda anahtar PBKDF2 ile türetiliyor; ilerleme henüz 0
+                        text: crypto.busyText + (crypto.progress > 0 ? "  " + Math.round(crypto.progress * 100) + "%"
+                                                                     : "  (deriving key…)")
+                    }
+                    ProgressBar {
+                        width: 260
+                        from: 0; to: 1
+                        value: crypto.progress
+                        indeterminate: crypto.progress === 0
+                        palette.dark: "#2F80ED"
+                    }
+                }
+            }
+        }
+
         AlertDelete {
             id: deleteAlert
             anchors{
@@ -129,6 +173,15 @@ Window {
 
         AlertSuccess{
             id: successAlert
+            anchors{
+                top: root.top
+                horizontalCenter: topRow.horizontalCenter
+                topMargin: 15
+            }
+        }
+
+        AlertError{
+            id: errorAlert
             anchors{
                 top: root.top
                 horizontalCenter: topRow.horizontalCenter

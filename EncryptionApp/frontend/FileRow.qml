@@ -1,6 +1,6 @@
 import QtQml
 import QtQuick
-import QtQuick.Controls
+import QtQuick.Controls.Basic
 import QtCore
 Item {
     id: fileRow
@@ -81,9 +81,15 @@ Item {
             MouseArea {
                 anchors.fill: parent
                 onClicked: {
-                    let cleanFilePath = Qt.resolvedUrl(fileRow.filePath).toString().replace("file:///", "")
-
-                    crypto.processFile(cleanFilePath, fileEncKey, fileEncType, root.status)
+                    // Şifreler diske kaydedilmez: önceki oturumdan kalan dosyalarda
+                    // üstteki şifre alanına yazılan şifre kullanılır.
+                    var password = fileEncKey !== "" ? fileEncKey : topRow.key
+                    if (password === "") {
+                        errorAlert.showAlert("Enter the password above, then try again")
+                        return
+                    }
+                    // Yol çevirisi C++ tarafında (QUrl::toLocalFile) yapılıyor
+                    crypto.processFile(fileRow.filePath, password, fileEncType, root.status)
                 }
             }
         }
@@ -94,31 +100,35 @@ Item {
             id: encTypeViewer
             anchors{
                 top: nameViewer.bottom
-                topMargin: 0
                 left: nameViewer.left
-                leftMargin: 10
             }
 
             text: fileEncType
-            color: "black"
+            color: "gray"
             font.pixelSize: 12
             font.bold: true
         }
 
         Text{
             id: encKeyViewer
-            visible: status === "Encrypt" ? true : false
+            // Anahtar varsayılan olarak maskeli; tıklayınca gösterilir/gizlenir.
+            property bool revealed: false
             width: 150
             elide: Text.ElideRight
 
-            text: fileEncKey
+            text: fileEncKey === "" ? "password not saved"
+                                    : revealed ? fileEncKey : "•".repeat(Math.min(fileEncKey.length, 16))
+            font.italic: fileEncKey === ""
             MouseArea {
                 anchors.fill: parent
                 hoverEnabled: true
+                enabled: fileEncKey !== ""
+                cursorShape: Qt.PointingHandCursor
+                onClicked: encKeyViewer.revealed = !encKeyViewer.revealed
 
                 ToolTip {
-                    visible: parent.containsMouse && status === "Encrypt"
-                    text: fileEncKey
+                    visible: parent.containsMouse
+                    text: encKeyViewer.revealed ? "Click to hide password" : "Click to show password"
                 }
             }
 
@@ -126,10 +136,9 @@ Item {
                 top: nameViewer.bottom
                 topMargin: 12
                 left: nameViewer.left
-                leftMargin: 10
             }
 
-            color: "black"
+            color: "gray"
             font.pixelSize: 12
             font.bold: true
         }
