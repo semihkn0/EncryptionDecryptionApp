@@ -1,7 +1,7 @@
 import QtQuick
 import QtQuick.Window
 import QtQuick.Dialogs
-import QtQuick.Controls
+import QtCore
 
 
 Item {
@@ -16,16 +16,43 @@ Item {
         border.width: 2
         border.color: "#BDBDBD"
 
-        FileDialog{
-            id:fileDialog
-            title: "Select File"
-            currentFolder: "file:///C:/Users/semih/Desktop/"
-            nameFilters: ["Text File (*.txt)"]
-            onAccepted:{
-                var filePath = selectedFile.toString()
-                view.model.addFile(filePath, status)
+        // Dosya ekleme kuralları tek yerde: hem seçim penceresi hem sürükle-bırak kullanır.
+        function isValidKey(key) {
+            return key.length >= crypto.minPasswordLength
+        }
+
+        function addFiles(urls) {
+            if (!isValidKey(topRow.key)) {
+                errorAlert.showAlert("Password must be at least " + crypto.minPasswordLength + " characters")
+                return
+            }
+            for (var i = 0; i < urls.length; i++) {
+                var filePath = urls[i].toString()
+                // "Encrypted Files" listesindeki dosyalar çözülecek: sadece .enc kabul edilir.
+                // "Decrypted Files" listesine her dosya türü eklenebilir.
+                var type = topRow.encType
+                if (status === "Encrypt") {
+                    // Algoritma dosyanın başlığından okunur
+                    type = crypto.algorithmOf(filePath)
+                    if (type === "") {
+                        errorAlert.showAlert("Not an EncryptionApp file: " + decodeURIComponent(filePath.split("/").pop()))
+                        continue
+                    }
+                }
+                view.model.addFile(filePath, status, type, topRow.key)
             }
         }
+
+        FileDialog {
+            id: fileDialog
+            title: status === "Decrypt" ? "Select files to encrypt" : "Select .enc files to decrypt"
+            fileMode: FileDialog.OpenFiles
+            currentFolder: StandardPaths.standardLocations(StandardPaths.DocumentsLocation)[0]
+            nameFilters: status === "Decrypt" ? ["All files (*)"]
+                                              : ["Encrypted files (*.enc)", "All files (*)"]
+            onAccepted: bottomRow.addFiles(selectedFiles)
+        }
+
 
         MouseArea{
             id: mouseArea
@@ -39,19 +66,12 @@ Item {
         DropArea {
             id: dropArea
             anchors.fill: parent
-            onDropped: function(drop){
-                if (drop.hasUrls) {
-                    for (var i = 0; i < drop.urls.length; i++) {
-                        var filePath = drop.urls[i].toString()
-                        if (filePath.endsWith(".txt")) {
-                            view.model.addFile(filePath, status)
-                        } else {
-                            console.log("Wrong file type.")
-                        }
-                    }
-                }
+            onDropped: function(drop) {
+                if (drop.hasUrls)
+                    bottomRow.addFiles(drop.urls)
             }
         }
+
 
         Image {
             anchors{

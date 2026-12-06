@@ -1,7 +1,6 @@
 import QtQml
 import QtQuick
-import QtQuick.Controls
-import EncryptionAppp 1.0
+import QtQuick.Controls.Basic
 import QtCore
 Item {
     id: fileRow
@@ -9,6 +8,9 @@ Item {
     property string filePath: ""
     property string fileName: ""
     property string fileStatus: ""
+    property string fileEncType: ""
+    property string fileEncKey: ""
+
     Rectangle{
         width: 350; height: 64
         color: "transparent"
@@ -27,6 +29,7 @@ Item {
         }
 
         Text {
+            id: nameViewer
             clip: true
             width: 165
             elide: Text.ElideRight
@@ -42,6 +45,7 @@ Item {
         }
 
         Text {
+            id: statusViewer
             anchors{
                 right: parent.right
                 rightMargin: 60
@@ -61,32 +65,85 @@ Item {
             color: "#4877BD"
 
             anchors{
-                horizontalCenter: parent.horizontalCenter
+                horizontalCenter: statusViewer.horizontalCenter
                 bottom: parent.bottom
                 bottomMargin: 20
             }
 
             Text {
                 anchors.centerIn: parent
-                text: "Process Folder"
+                text: status=== "Decrypt" ? "Encrypt File": "Decrypt File"
                 color: "white"
                 font.pixelSize: 12
             }
 
-            Encryption{
-                id: crypto
-            }
 
             MouseArea {
                 anchors.fill: parent
                 onClicked: {
-                    let cleanFilePath = Qt.resolvedUrl(fileRow.filePath).toString().replace("file:///", "")
-
-                    // Şifreleme işlemini gerçekleştir
-                    crypto.processFile(cleanFilePath, topRow.aesKey, root.status)
+                    // Şifreler diske kaydedilmez: önceki oturumdan kalan dosyalarda
+                    // üstteki şifre alanına yazılan şifre kullanılır.
+                    var password = fileEncKey !== "" ? fileEncKey : topRow.key
+                    if (password === "") {
+                        errorAlert.showAlert("Enter the password above, then try again")
+                        return
+                    }
+                    // Yol çevirisi C++ tarafında (QUrl::toLocalFile) yapılıyor
+                    crypto.processFile(fileRow.filePath, password, fileEncType, root.status)
                 }
             }
         }
+
+
+
+        Text{
+            id: encTypeViewer
+            anchors{
+                top: nameViewer.bottom
+                left: nameViewer.left
+            }
+
+            text: fileEncType
+            color: "gray"
+            font.pixelSize: 12
+            font.bold: true
+        }
+
+        Text{
+            id: encKeyViewer
+            // Anahtar varsayılan olarak maskeli; tıklayınca gösterilir/gizlenir.
+            property bool revealed: false
+            width: 150
+            elide: Text.ElideRight
+
+            text: fileEncKey === "" ? "password not saved"
+                                    : revealed ? fileEncKey : "•".repeat(Math.min(fileEncKey.length, 16))
+            font.italic: fileEncKey === ""
+            MouseArea {
+                anchors.fill: parent
+                hoverEnabled: true
+                enabled: fileEncKey !== ""
+                cursorShape: Qt.PointingHandCursor
+                onClicked: encKeyViewer.revealed = !encKeyViewer.revealed
+
+                ToolTip {
+                    visible: parent.containsMouse
+                    text: encKeyViewer.revealed ? "Click to hide password" : "Click to show password"
+                }
+            }
+
+            anchors{
+                top: nameViewer.bottom
+                topMargin: 12
+                left: nameViewer.left
+            }
+
+            color: "gray"
+            font.pixelSize: 12
+            font.bold: true
+        }
+
+
 
         Rectangle{
             id: deleteFolder

@@ -1,5 +1,5 @@
 import QtQuick
-import QtQuick.Controls
+import QtQuick.Controls.Basic
 
 
 Rectangle{
@@ -8,6 +8,21 @@ Rectangle{
     radius: 8
     color:"#C8D9CF"
     visible: false
+
+    property string successMessage: ""
+
+    function showAlert(message) {
+        successMessage= message
+        alert.visible = true
+        hideTimer.restart()
+
+    }
+
+    Timer {
+        id: hideTimer
+        interval: 2000
+        onTriggered: alert.visible = false
+    }
 
     Image{
         id: image
@@ -35,7 +50,7 @@ Rectangle{
     }
 
     Text {
-        text: "Process complited successfully."
+        text: successMessage
         font.pixelSize: 12
         color: "#219653"
         anchors{

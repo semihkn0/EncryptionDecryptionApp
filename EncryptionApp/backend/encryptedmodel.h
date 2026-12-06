@@ -7,7 +7,7 @@ class EncryptedModel : public FileModel
 {
     Q_OBJECT
 public:
-    explicit EncryptedModel(QObject *parent = nullptr): FileModel(parent){}
+    explicit EncryptedModel(QObject *parent = nullptr): FileModel(parent, QStringLiteral("encryptedFiles")){}
 };
 
 #endif // ENCRYPTEDMODEL_H
